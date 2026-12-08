@@ -1,0 +1,46 @@
+[project]
+name = "invoiceless"
+version = "0.1.0"
+description = "Match bank statement transactions against open invoices in Paperless-ngx: suggestions with reasons, confirmation writes back to Paperless, missing receipts become a list."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ollornog", email = "mail@ollornog.de" }]
+keywords = ["paperless", "paperless-ngx", "bank-reconciliation", "camt053", "invoices", "self-hosted"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Environment :: Web Environment",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Natural Language :: English",
+  "Natural Language :: German",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Office/Business :: Financial :: Accounting",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=9.2.0"]
+
+[project.urls]
+Homepage = "https://github.com/Ollornog/InvoiceLess"
+Issues = "https://github.com/Ollornog/InvoiceLess/issues"
+Changelog = "https://github.com/Ollornog/InvoiceLess/blob/main/CHANGELOG.md"
+
+[project.scripts]
+invoiceless = "invoiceless.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/invoiceless"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

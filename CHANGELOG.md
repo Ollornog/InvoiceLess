@@ -10,6 +10,18 @@ Work in progress: nothing is tagged until the first usable feature exists.
 
 ### Added
 
+- Data model (statement, transaction, invoice, suggestion, allocation; money as `Decimal`) and a SQLite
+  store: duplicate transactions across overlapping statements are skipped, a file is imported only once,
+  rejected suggestions are remembered, a confirmation must add up to the transaction amount (several
+  invoices for one collective payment).
+- Paperless client (standard library, token from `PAPERLESS_TOKEN`, pagination that never sends the token to
+  a host named in a link) and a mapping of purposes to the field, tag and document type names of one
+  installation, checked against the API with every problem listed at once (ADR-4).
+- Reading open invoices (invoice types, not paid by field or tag) and writing a confirmed payment: paid-on
+  date, tag swap, statement link merged into the document link field, every other field kept; a repeat
+  writes nothing.
+- Configuration file (`examples/invoiceless.toml`) with environment overrides for container use; dry run is
+  the default.
 - Repository scaffold: package `invoiceless` with a `invoiceless version` command, offline test suite
   (`scripts/check.sh`: hygiene from the shared kit, unit tests in a throw-away venv, packaging smoke
   test), hardened workflows (CI over Python 3.13 to 3.15, vulnerability gate, release rehearsal,

@@ -1,0 +1,24 @@
+# InvoiceLess configuration: the Paperless names of one installation (ADR-4).
+# The Paperless URL and the API token come from the environment (PAPERLESS_URL, PAPERLESS_TOKEN).
+# Every name may also be given as the numeric id of the Paperless object.
+
+database = "invoiceless.sqlite3"   # relative to this file
+default_currency = "EUR"           # for amounts without a currency code
+base_path = ""                     # e.g. "/invoiceless" when served under a sub-path of a reverse proxy
+dry_run = true                     # show what would be written to Paperless, write nothing
+demo = false                       # offer a built-in synthetic statement to try the interface
+
+[paperless]
+invoice_document_types = ["Invoice"]
+statement_document_type = "Bank statement"   # optional: statements that already live in Paperless
+
+[paperless.fields]
+amount = "Amount"                    # monetary (required)
+paid_on = "Paid on"                  # date (required)
+invoice_number = "Invoice number"    # string (optional)
+iban = "IBAN"                        # string (optional)
+statement_link = "Related documents" # document link (optional)
+
+[paperless.tags]
+open = "open"   # optional: removed on confirmation
+paid = "paid"   # optional: added on confirmation

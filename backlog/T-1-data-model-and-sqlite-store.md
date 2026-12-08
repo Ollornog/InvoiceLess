@@ -2,7 +2,7 @@
 id: T-1
 type: Task
 title: "Data model and SQLite store: statement, transaction, suggestion, allocation"
-status: in-arbeit
+status: erledigt
 milestone: M-1
 points: 5
 sprint: SA

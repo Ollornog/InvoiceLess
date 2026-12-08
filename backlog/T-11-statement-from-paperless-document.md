@@ -5,7 +5,7 @@ title: Take a statement that already lives in Paperless
 status: offen
 milestone: M-1
 points: 3
-sprint: S2
+sprint: S1
 tags: [import, paperless]
 created: 2026-12-08
 ---

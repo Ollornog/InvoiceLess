@@ -1,0 +1,9 @@
+# Rehearsal target of release.yml: a throw-away registry on the runner. On every pull request the
+# workflow logs in and pushes with exactly the actions of a tag, without anything leaving the runner, so
+# a required check covers those actions and their Dependabot updates. Dependabot (docker-compose) keeps
+# this image current.
+services:
+  registry:
+    image: registry:3.1.2@sha256:82f6ff4a7f982960c8aa51617fea3aabc485df6e55cce80d22deb1de36f1bc3c
+    ports:
+      - "127.0.0.1:5000:5000"

@@ -64,3 +64,17 @@ jobs:
 
       - name: Working tree unchanged
         run: ./scripts/_residue_check.sh check --seit "$RUNNER_TEMP/tree-before.txt"
+
+  image:
+    # Build AND start: only the start probe accepts a base image update (Dependabot docker) or a lock
+    # update (Dependabot uv); an image that builds can still fail to start.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image (not published)
+        run: docker build -t invoiceless:ci .
+      - name: Start probe
+        run: scripts/_image_probe.sh invoiceless:ci

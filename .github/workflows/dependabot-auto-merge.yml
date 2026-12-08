@@ -387,7 +387,7 @@ jobs:
           # --- je Repo: Anfang
           # Ökosysteme, die die Pflicht-Checks dieses Repos abnehmen (Branch `dependabot/<ökosystem>/…`).
           # Je Ökosystem gehört hierher, WELCHER Job es abnimmt.
-          AUTO_OEKO: "github_actions pip"
+          AUTO_OEKO: "github_actions pip uv docker docker_compose"
           # Die Workflows, deren Jobs die Abnahme sind. Jeder läuft auf `pull_request` ohne Pfadfilter.
           PFLICHT_WORKFLOWS: "ci.yml audit.yml release.yml"
           # --- je Repo: Ende

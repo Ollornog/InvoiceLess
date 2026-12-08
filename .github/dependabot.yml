@@ -30,6 +30,7 @@ updates:
     # Only pyproject.toml; the audit tool list has its own entry below.
     exclude-paths:
       - ".github/**"
+      - "docker/**"
     cooldown:
       default-days: 3
     schedule:
@@ -42,6 +43,46 @@ updates:
   # The hashed tool list of the vulnerability gate (.github/workflows/audit.yml).
   - package-ecosystem: pip
     directory: /.github/audit
+    cooldown:
+      default-days: 3
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "ci"
+    groups:
+      small:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
+
+  # Base image of the Dockerfile (digest pin). Accepted by the start probe in ci.yml (job image).
+  - package-ecosystem: docker
+    directory: /
+    cooldown:
+      default-days: 3
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "ci"
+    groups:
+      small:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
+
+  # The hashed lock of the image (docker/requirements.in -> requirements.txt).
+  - package-ecosystem: uv
+    directory: /docker
+    cooldown:
+      default-days: 3
+    schedule:
+      interval: monthly
+    groups:
+      small:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
+
+  # The throw-away registry of the release rehearsal.
+  - package-ecosystem: docker-compose
+    directory: /tools/rehearsal
     cooldown:
       default-days: 3
     schedule:

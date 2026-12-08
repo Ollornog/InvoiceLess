@@ -79,6 +79,20 @@ invoiceless serve --config invoiceless.toml --host 0.0.0.0 --port 8400
 | `INVOICELESS_REQUIRE_USER` | Anfragen ohne Benutzer-Header des Gateways abweisen | `true` |
 | `INVOICELESS_USER_HEADER` | Header mit dem angemeldeten Benutzer | `Remote-User` |
 
+**Container:** `ghcr.io/ollornog/invoiceless:<version>` (amd64, arm64; den Digest aus den Release-Notizen
+pinnen). Es lauscht auf Port 8400 als uid 1000, liest die Konfiguration aus `/config/invoiceless.toml` und
+legt seine SQLite-Datei in `/data` ab:
+
+```bash
+docker run -d --name invoiceless -p 127.0.0.1:8400:8400 \
+  -v ./invoiceless.toml:/config/invoiceless.toml:ro -v invoiceless-data:/data \
+  -e PAPERLESS_URL=http://paperless:8000 -e PAPERLESS_TOKEN \
+  -e INVOICELESS_BASE_PATH=/invoiceless -e INVOICELESS_DEMO=true \
+  ghcr.io/ollornog/invoiceless:v0.1.0
+```
+
+`/healthz` antwortet ohne Benutzer-Header (für Gesundheitsprüfungen).
+
 InvoiceLess hat keine eigene Anmeldung. Es läuft hinter einem Forward-Auth-Gateway, das den Benutzer-Header
 setzt und ihn aus Client-Anfragen entfernt; der Header nennt die Person, die eine Zuordnung bestätigt hat.
 Der Unterpfad funktioniert, ob der Proxy das Präfix abschneidet oder nicht.

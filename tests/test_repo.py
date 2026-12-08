@@ -74,6 +74,7 @@ r.check("only neutral example addresses", not adressen, " | ".join(sorted(set(ad
 
 # Reviewed bare names: the kit's own sources.
 blank = hygiene.pruefe_blanke_adressen(str(ROOT), DATEIEN, POLICY, grundstock=[
+    "ghcr.io",                                     # the registry of the release image
     "python.org", "devguide.python.org",           # sources named in the kit's python_matrix.json
 ])
 r.check("no unreviewed bare host names", not blank, " | ".join(blank[:4]))

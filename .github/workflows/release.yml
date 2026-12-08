@@ -1,13 +1,15 @@
 name: Release
 
-# A tag `vX.Y.Z` creates a GitHub release with wheel, sdist and SHA256SUMS. A container image for the
-# service follows with the first usable web interface (backlog T-9); until then the wheel is the artefact.
+# A tag `vX.Y.Z` creates a GitHub release with wheel, sdist and SHA256SUMS, and publishes the service
+# image `ghcr.io/ollornog/invoiceless:vX.Y.Z` (amd64 and arm64, exactly one tag, no `latest`). A tag with a
+# pre-release suffix (`v0.1.0-rc.1`) and every 0.x tag (work in progress) are marked as pre-releases.
 #
 # Order on purpose: check the version, run the suite, build, then publish. A release with a wrong
 # number is worse than none, it is quietly wrong.
 #
-# Rehearsal: on every pull request and on `workflow_dispatch` the workflow runs up to the build and
-# verifies the wheel; only the publish job depends on the tag. A tag-only workflow is otherwise
+# Rehearsal: on every pull request and on `workflow_dispatch` the workflow runs up to the build, verifies
+# the wheel and pushes the image to a throw-away registry on the runner (tools/rehearsal); only the
+# publishing steps depend on the tag. A tag-only workflow is otherwise
 # never touched by CI and breaks unnoticed until the next tag.
 on:
   push:
@@ -42,6 +44,7 @@ jobs:
         if: github.ref_type == 'tag'
         run: |
           tag="${GITHUB_REF_NAME#v}"
+          tag="${tag%%-*}"   # v0.1.0-rc.1 releases package version 0.1.0
           pkg="$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml)"
           init="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/invoiceless/__init__.py)"
           echo "tag $tag, pyproject $pkg, __init__ $init"
@@ -84,8 +87,102 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  publish:
+  image:
     needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write   # push the image to ghcr (tag only; the rehearsal pushes to the runner)
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # buildx wants lower case; the owner comes in the account's spelling.
+      - name: Image name
+        run: |
+          echo "OWNER_LC=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+          echo "IMAGE_TAG=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_ENV"
+
+      # A SHA pin on the action does not cover what it loads at run time: setup-qemu-action pulls
+      # `tonistiigi/binfmt:latest` and runs it privileged in the job that publishes. Pinned by digest
+      # (tag qemu-v10.2.3). Dependabot does not touch action inputs: this pin ages and is raised by hand.
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4.4.0
+        with:
+          image: tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+
+      # Rehearsal target: the throw-away registry on 127.0.0.1:5000; BuildKit reaches it only with network=host.
+      - name: "Rehearsal: start the throw-away registry"
+        if: github.ref_type != 'tag'
+        run: docker compose -f tools/rehearsal/docker-compose.yml up -d --wait registry
+
+      # Without `version` the action takes the newest buildx, an unpinned input. No binary cache in a release
+      # workflow (zizmor cache-poisoning).
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+        with:
+          version: v0.37.1
+          driver-opts: ${{ github.ref_type != 'tag' && 'network=host' || '' }}
+          cache-binary: false
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        if: github.ref_type == 'tag'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: "Rehearsal: log in to the throw-away registry"
+        if: github.ref_type != 'tag'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: localhost:5000
+          username: rehearsal
+          password: rehearsal
+
+      # BuildKit's own provenance is unsigned and proves nothing; the label links the package to the repo.
+      - name: Build and push the image (exactly one tag, no latest)
+        id: push
+        if: github.ref_type == 'tag'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.ref_type == 'tag' }}
+          tags: ghcr.io/${{ env.OWNER_LC }}/invoiceless:${{ env.IMAGE_TAG }}
+          provenance: false
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ env.IMAGE_TAG }}
+            org.opencontainers.image.licenses=MIT
+      - name: "Rehearsal: build and push to the throw-away registry"
+        id: rehearse
+        if: github.ref_type != 'tag'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: localhost:5000/invoiceless:rehearsal
+          provenance: false
+
+      # Arrived is only what the registry knows under the digest, with both platforms.
+      - name: Read the image back from the registry
+        env:
+          DIGEST: ${{ steps.push.outputs.digest || steps.rehearse.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [ -n "$DIGEST" ] || { echo "no digest from the build" >&2; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ]; then repo="ghcr.io/${OWNER_LC}/invoiceless"; else repo="localhost:5000/invoiceless"; fi
+          docker buildx imagetools inspect "${repo}@${DIGEST}" | tee "$RUNNER_TEMP/image.txt"
+          for platform in linux/amd64 linux/arm64; do
+            grep -q "Platform: *${platform}\$" "$RUNNER_TEMP/image.txt" || { echo "$platform missing" >&2; exit 1; }
+          done
+          echo "${repo}@${DIGEST}"
+
+  publish:
+    needs: [build, image]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -106,4 +203,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          DIGEST: ${{ needs.image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [ -n "$DIGEST" ] || { echo "no digest from the image job" >&2; exit 1; }
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/invoiceless"
+          pre=""
+          case "$GITHUB_REF_NAME" in v0.*|*-*) pre="--prerelease" ;; esac   # 0.x: work in progress
+          printf 'Image: `%s:%s`\n\nDigest: `%s` (pin it: `%s@%s`)\n' \
+            "$image" "$GITHUB_REF_NAME" "$DIGEST" "$image" "$DIGEST" > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" \
+            --generate-notes --verify-tag $pre

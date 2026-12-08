@@ -1,0 +1,7 @@
+# Only what the Dockerfile copies: docker/requirements.txt, src/, examples/.
+*
+!docker/requirements.txt
+!src/
+!examples/
+**/__pycache__
+**/*.pyc

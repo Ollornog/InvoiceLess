@@ -4,12 +4,17 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-08
 
-Work in progress: nothing is tagged until the first usable feature exists.
+First pre-release, for a field test with a demo statement: work in progress, bank PDFs are not read yet.
 
 ### Added
 
+- Container image `ghcr.io/ollornog/invoiceless` (amd64, arm64): hashed dependency lock, digest-pinned base
+  image, not root, configuration in `/config`, SQLite in `/data`, port 8400. CI builds it on every pull
+  request and runs a start probe (no network, sub-path, user header refused and accepted, uid, database
+  file); the release workflow rehearses login and push against a throw-away registry and publishes only
+  on a tag.
 - Web interface (`invoiceless serve`): transactions left, suggestions with score and reasons right; confirm,
   reject, assign by hand to one or several invoices with shares, mark "receipt missing" or "no receipt
   needed"; statement upload (CAMT.053) and a demo statement behind the `demo` switch; "receipt missing" list

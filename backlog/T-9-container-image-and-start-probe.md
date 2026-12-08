@@ -2,7 +2,7 @@
 id: T-9
 type: Task
 title: Container image with a start probe
-status: in-arbeit
+status: erledigt
 milestone: M-1
 points: 5
 sprint: SA

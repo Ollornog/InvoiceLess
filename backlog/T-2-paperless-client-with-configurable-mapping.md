@@ -2,7 +2,7 @@
 id: T-2
 type: Task
 title: Paperless client with configurable field and tag mapping
-status: offen
+status: erledigt
 milestone: M-1
 points: 5
 sprint: SA

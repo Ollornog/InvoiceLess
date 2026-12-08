@@ -112,9 +112,10 @@ def _ids(text: str) -> tuple[int, ...]:
 class Store:
     """One SQLite file. Use as a context manager or call `close()`."""
 
-    def __init__(self, path: str | Path) -> None:
+    def __init__(self, path: str | Path, *, shared: bool = False) -> None:
+        """`shared=True` lets several threads use the connection; the caller must serialize the calls."""
         self.path = str(path)
-        self.db = sqlite3.connect(self.path)
+        self.db = sqlite3.connect(self.path, check_same_thread=not shared)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys = ON")
         self._migrate()
@@ -196,6 +197,10 @@ class Store:
             period_end=_date(row["period_end"]), bank_statement_id=row["bank_statement_id"],
             paperless_document_id=row["paperless_document_id"], imported_at=_datetime(row["imported_at"]),
             id=row["id"])
+
+    def statement_ids(self) -> list[int]:
+        """All statements, newest import first."""
+        return [r[0] for r in self.db.execute("SELECT id FROM statements ORDER BY imported_at DESC, id DESC")]
 
     def set_statement_document(self, statement_id: int, document_id: int | None) -> None:
         """Link the statement to its Paperless document (the target of confirmed matches)."""

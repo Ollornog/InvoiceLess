@@ -46,7 +46,9 @@ behind a forward-auth gateway, and talks to Paperless through its REST API with 
 
 ## Setup
 
-Not usable yet. The configuration will map the Paperless names of one installation:
+Work in progress (0.x): the interface can be clicked through with a demo statement; bank PDFs follow.
+
+1. Copy [examples/invoiceless.toml](examples/invoiceless.toml) and map the Paperless names of your installation:
 
 | Purpose | Paperless object | Example name |
 |---|---|---|
@@ -56,8 +58,34 @@ Not usable yet. The configuration will map the Paperless names of one installati
 | link to the statement | custom field (document link) | `Related documents` |
 | status | tags | `open`, `paid` |
 
-The Paperless URL and API token come from the environment (`PAPERLESS_URL`, `PAPERLESS_TOKEN`),
-never from a file in the repository.
+2. Set the environment and start it:
+
+```bash
+export PAPERLESS_URL=http://paperless:8000 PAPERLESS_TOKEN=...   # token never in a file of the repository
+invoiceless check-config --config invoiceless.toml               # resolves every name against Paperless
+invoiceless serve --config invoiceless.toml --host 0.0.0.0 --port 8400
+```
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `INVOICELESS_CONFIG` | path of the TOML file | `./invoiceless.toml` |
+| `PAPERLESS_URL`, `PAPERLESS_TOKEN` | Paperless API and its token | – |
+| `PAPERLESS_PUBLIC_URL` | Paperless as the browser reaches it, for links to documents | no links |
+| `INVOICELESS_DATABASE` | SQLite file | `invoiceless.sqlite3` next to the config |
+| `INVOICELESS_BASE_PATH` | sub-path behind a reverse proxy, e.g. `/invoiceless` | served at `/` |
+| `INVOICELESS_DRY_RUN` | `true`: confirmations stay here, "Paperless writes" shows what would be set | `true` |
+| `INVOICELESS_DEMO` | offer a synthetic demo statement | `false` |
+| `INVOICELESS_REQUIRE_USER` | refuse requests without the gateway's user header | `true` |
+| `INVOICELESS_USER_HEADER` | header with the signed-in user | `Remote-User` |
+
+InvoiceLess has no login of its own. Run it behind a forward-auth gateway that sets the user header and
+strips it from client requests; the header names the person in the audit trail of every confirmation. The
+sub-path works whether or not the proxy strips the prefix.
+
+**The interface:** transactions on the left, the selected one with its suggestions on the right (score and
+reasons), confirm or reject, assign by hand to one or several invoices with shares, mark "receipt missing"
+or "no receipt needed". "Receipt missing" lists what is still owed, as CSV or print. "Paperless writes"
+shows every confirmed allocation with the exact change; with dry run off a confirmation is written at once.
 
 ## Development
 

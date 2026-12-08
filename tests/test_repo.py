@@ -65,9 +65,11 @@ r.check(f"no private infrastructure ({len(POLICY['private_muster'])} patterns"
         not treffer, " | ".join(sorted(set(treffer))[:4]))
 
 # Reviewed hosts: README badges (img.shields.io), the Paperless-ngx documentation, the Keep a Changelog and
-# SemVer references in CHANGELOG.md, and the ISO 20022 namespace host of the CAMT schemas.
+# SemVer references in CHANGELOG.md, and the hosts named in vendored third-party files of the C22 copy
+# (Phosphor, Tailwind, SIL).
 adressen = hygiene.pruefe_adressen(str(ROOT), DATEIEN, POLICY, zusaetzliche_hosts=[
-    r"img\.shields\.io", r"docs\.paperless-ngx\.com", r"semver\.org"])
+    r"img\.shields\.io", r"docs\.paperless-ngx\.com", r"semver\.org",
+    r"phosphoricons\.com", r"tailwindcss\.com", r"scripts\.sil\.org"])
 r.check("only neutral example addresses", not adressen, " | ".join(sorted(set(adressen))[:4]))
 
 # Reviewed bare names: the kit's own sources.

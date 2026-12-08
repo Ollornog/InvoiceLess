@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ t['tx.title'] }}{% endblock %}
+{% block head %}
+  <h1 class="il-grow text-xl font-semibold">{{ t['tx.title'] }}</h1>
+  <div class="il-filters" role="group">
+    {% for f in filters %}<a class="btn" data-size="sm" data-variant="{{ 'secondary' if f.current else 'ghost' }}" href="{{ f.href }}"{% if f.current %} aria-current="true"{% endif %}>{{ f.label }}</a>{% endfor %}
+  </div>
+{% endblock %}
+{% block body %}
+<div class="il-split">
+  <section class="il-list" aria-label="{{ t['tx.title'] }}">
+    {% if rows %}
+    <table class="table il-rows">
+      <thead><tr><th>{{ t['tx.date'] }}</th><th class="text-end">{{ t['tx.amount'] }}</th><th>{{ t['tx.counterparty'] }}</th><th>{{ t['tx.state'] }}</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr{% if r.selected %} aria-selected="true" class="il-selected"{% endif %}>
+          <td class="il-nowrap"><a href="{{ r.href }}">{{ r.date }}</a></td>
+          <td class="text-end il-nowrap{% if r.incoming %} il-in{% endif %}"><a href="{{ r.href }}">{{ r.amount }}</a></td>
+          <td><a href="{{ r.href }}">{{ r.counterparty }}</a><div class="il-muted il-clamp">{{ r.remittance }}</div></td>
+          <td><span class="badge" data-variant="{{ r.state_variant }}">{{ r.state_icon }} {{ r.state_label }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="il-muted il-pad">{{ t['tx.empty'] }}</p>{% endif %}
+  </section>
+  <section class="il-detail" aria-label="{{ t['tx.suggestions'] }}">
+    {% if not detail %}<p class="il-muted il-pad">{{ t['tx.select'] }}</p>{% else %}{% set d = detail %}
+    <div class="card">
+      <header>
+        <h2 class="card-title">{{ d.tx.amount }} · {{ d.tx.counterparty }}</h2>
+        <p class="card-description">{{ d.tx.date }} · <span class="badge" data-variant="{{ d.tx.state_variant }}">{{ d.tx.state_icon }} {{ d.tx.state_label }}</span></p>
+      </header>
+      <section>
+        <dl class="il-facts">
+          <dt>{{ t['tx.remittance'] }}</dt><dd>{{ d.tx.remittance }}</dd>
+          <dt>{{ t['tx.iban'] }}</dt><dd>{{ d.iban }}</dd>
+          <dt>{{ t['tx.reference'] }}</dt><dd>{{ d.reference }}</dd>
+          <dt>{{ t['nav.statements'] }}</dt><dd>{{ d.statement }}</dd>
+        </dl>
+        <div class="il-actions">
+          {% if d.open %}
+          <form method="post" action="{{ base }}/transactions/{{ d.tx.id }}/refresh"><button class="btn" data-size="sm" data-variant="outline">{{ t['tx.refresh'] }}</button></form>
+          <form method="post" action="{{ base }}/transactions/{{ d.tx.id }}/state"><input type="hidden" name="state" value="receipt_missing"><button class="btn" data-size="sm" data-variant="outline">❌ {{ t['tx.mark.missing'] }}</button></form>
+          <form method="post" action="{{ base }}/transactions/{{ d.tx.id }}/state"><input type="hidden" name="state" value="no_receipt_needed"><button class="btn" data-size="sm" data-variant="outline">– {{ t['tx.mark.not_needed'] }}</button></form>
+          {% elif d.tx.state != 'allocated' %}
+          <form method="post" action="{{ base }}/transactions/{{ d.tx.id }}/state"><input type="hidden" name="state" value="open"><button class="btn" data-size="sm" data-variant="outline">○ {{ t['tx.mark.open'] }}</button></form>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    {% if d.allocations %}
+    <div class="card">
+      <header><h2 class="card-title">✅ {{ t['tx.allocated_to'] }}</h2></header>
+      <section><ul class="il-plain">{% for inv, share in d.allocations %}<li>{% include "_invoice.html" %} · <strong>{{ share }}</strong></li>{% endfor %}</ul></section>
+    </div>
+    {% endif %}
+
+    <h3 class="il-subhead">{{ t['tx.suggestions'] }}</h3>
+    {% for s in d.suggestions %}
+    <div class="card il-suggestion{% if s.rejected %} il-rejected{% endif %}">
+      <header>
+        <h2 class="card-title">{{ t['tx.score'] }} {{ s.score }}{% if s.rejected %} · {{ t['tx.rejected'] }}{% endif %}</h2>
+      </header>
+      <section>
+        <ul class="il-plain">{% for inv in s.invoices %}<li>{% include "_invoice.html" %}</li>{% endfor %}</ul>
+        <ul class="il-reasons">{% for r in s.reasons %}<li><span class="badge" data-variant="{{ 'destructive' if r.negative else 'outline' }}">{{ r.points }}</span> {{ r.label }}{% if r.detail %} <span class="il-muted">({{ r.detail }})</span>{% endif %}</li>{% endfor %}</ul>
+        {% if d.open and not s.rejected %}
+        <div class="il-actions">
+          <form method="post" action="{{ base }}/transactions/{{ d.tx.id }}/confirm"><input type="hidden" name="suggestion_id" value="{{ s.id }}"><button class="btn" data-size="sm">✅ {{ t['tx.confirm'] }}</button></form>
+          <form method="post" action="{{ base }}/transactions/{{ d.tx.id }}/reject"><input type="hidden" name="suggestion_id" value="{{ s.id }}"><button class="btn" data-size="sm" data-variant="outline">✕ {{ t['tx.reject'] }}</button></form>
+        </div>
+        {% endif %}
+      </section>
+    </div>
+    {% else %}<p class="il-muted">{{ t['tx.no_suggestions'] }}</p>{% endfor %}
+
+    {% if d.open %}
+    <div class="card">
+      <header><h2 class="card-title">{{ t['tx.manual'] }}</h2><p class="card-description">{{ t['tx.manual.hint'] }}</p></header>
+      <section>
+        <form method="get" action="{{ base }}/transactions" class="il-search">
+          <input type="hidden" name="state" value="{{ state }}"><input type="hidden" name="tx" value="{{ d.tx.id }}">
+          {% if statement %}<input type="hidden" name="statement" value="{{ statement }}">{% endif %}
+          <input class="input" type="search" name="q" value="{{ d.q }}" placeholder="{{ t['tx.manual.search'] }}" aria-label="{{ t['tx.manual.search'] }}">
+          <button class="btn" data-size="sm" data-variant="outline">{{ t['tx.manual.find'] }}</button>
+        </form>
+        {% if d.manual %}
+        <form method="post" action="{{ base }}/transactions/{{ d.tx.id }}/manual">
+          <table class="table il-manual">
+            <tbody>{% for inv in d.manual %}
+              <tr>
+                <td><input class="input" type="checkbox" name="doc" value="{{ inv.document_id }}" id="doc-{{ inv.document_id }}" aria-label="#{{ inv.document_id }}"></td>
+                <td><label for="doc-{{ inv.document_id }}">{% include "_invoice.html" %}</label></td>
+                <td class="il-share"><input class="input" name="amount_{{ inv.document_id }}" inputmode="decimal" placeholder="{{ inv.default_share or d.paid }}" aria-label="{{ t['tx.amount'] }} #{{ inv.document_id }}"></td>
+              </tr>{% endfor %}
+            </tbody>
+          </table>
+          <button class="btn" data-size="sm">✅ {{ t['tx.manual.confirm'] }}</button>
+        </form>
+        {% else %}<p class="il-muted">{{ t['tx.manual.none'] }}</p>{% endif %}
+      </section>
+    </div>
+    {% endif %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -7,6 +7,9 @@ default_currency = "EUR"           # for amounts without a currency code
 base_path = ""                     # e.g. "/invoiceless" when served under a sub-path of a reverse proxy
 dry_run = true                     # show what would be written to Paperless, write nothing
 demo = false                       # offer a built-in synthetic statement to try the interface
+require_user = true                # refuse requests without the gateway's user header
+user_header = "Remote-User"        # set by the forward-auth gateway
+paperless_public_url = ""          # Paperless as the browser reaches it, for links to documents
 
 [paperless]
 invoice_document_types = ["Invoice"]

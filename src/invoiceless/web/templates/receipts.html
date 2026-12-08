@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ t['rc.title'] }}{% endblock %}
+{% block head %}<h1 class="il-grow text-xl font-semibold">❌ {{ t['rc.title'] }}</h1>
+  <div class="il-actions il-noprint">
+    <a class="btn" data-size="sm" data-variant="outline" href="{{ base }}/receipts.csv">{{ t['rc.csv'] }}</a>
+    <button type="button" class="btn" data-size="sm" data-variant="outline" data-print>{{ t['rc.print'] }}</button>
+  </div>
+{% endblock %}
+{% block body %}
+<div class="il-stack il-pad">
+  <p class="il-muted">{{ t['rc.hint'] }}</p>
+  <form method="post" action="{{ base }}/receipts/mark-unmatched" class="il-noprint"><button class="btn" data-size="sm" data-variant="outline">{{ t['rc.mark_unmatched'] }}</button></form>
+  {% if rows %}
+  <table class="table il-wrap">
+    <thead><tr><th>{{ t['tx.date'] }}</th><th class="text-end">{{ t['tx.amount'] }}</th><th>{{ t['tx.counterparty'] }}</th><th>{{ t['tx.remittance'] }}</th><th class="il-noprint"></th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><td class="il-nowrap"><a href="{{ r.href }}">{{ r.date }}</a></td><td class="text-end il-nowrap">{{ r.amount }}</td><td>{{ r.counterparty }}</td><td>{{ r.remittance }}</td>
+        <td class="il-noprint"><form method="post" action="{{ base }}/receipts/{{ r.id }}/arrived"><button class="btn" data-size="sm" data-variant="outline">✅ {{ t['rc.arrived'] }}</button></form></td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p class="il-muted">{{ t['rc.empty'] }}</p>{% endif %}
+</div>
+{% endblock %}

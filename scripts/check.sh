@@ -78,6 +78,24 @@ import invoiceless
 pkg = pathlib.Path(invoiceless.__file__).parent
 assert "site-packages" in str(pkg), f"imported from the source tree: {pkg}"
 print(f"  invoiceless {invoiceless.__version__} from {pkg}")
+# the web interface needs its templates and static files in the wheel
+for rel in ("web/templates/base.html", "web/templates/transactions.html", "web/static/app.css",
+            "web/static/app.js", "web/static/invoiceless.png", "web/static/c22/css/c22.css"):
+    assert (pkg / rel).is_file(), f"missing in the wheel: {rel}"
+import tempfile
+from fastapi.testclient import TestClient
+from invoiceless.config import Settings
+from invoiceless.paperless.mapping import MappingConfig
+from invoiceless.web import app as webapp
+mapping = MappingConfig.from_dict({"invoice_document_types": ["Invoice"],
+                                   "fields": {"amount": "Amount", "paid_on": "Paid on"},
+                                   "tags": {"open": "open", "paid": "paid"}})
+with tempfile.TemporaryDirectory() as tmp:
+    app = webapp.create_app(Settings(mapping=mapping, database=pathlib.Path(tmp) / "db" / "il.sqlite3", require_user=False))
+    web = TestClient(app)
+    assert web.get("/transactions").status_code == 200
+    assert web.get("/static/c22/css/c22.css").status_code == 200
+print("  web interface renders from the installed package")
 PY
 (cd "$WORK" && "$WORK/venv/bin/invoiceless" --version >/dev/null) || fail "invoiceless --version"
 ok "invoiceless --version"

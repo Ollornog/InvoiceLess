@@ -47,7 +47,9 @@ Betrieb hinter einem Forward-Auth-Gateway, und spricht die REST-API von Paperles
 
 ## Einrichtung
 
-Noch nicht nutzbar. Die Konfiguration bildet die Paperless-Namen einer Installation ab:
+In Arbeit (0.x): die Oberfläche lässt sich mit einem Demo-Auszug durchklicken; Bank-PDFs folgen.
+
+1. [examples/invoiceless.toml](../examples/invoiceless.toml) kopieren und die Paperless-Namen der Installation eintragen:
 
 | Zweck | Paperless-Objekt | Beispielname |
 |---|---|---|
@@ -57,8 +59,35 @@ Noch nicht nutzbar. Die Konfiguration bildet die Paperless-Namen einer Installat
 | Verknüpfung zum Auszug | Benutzerdefiniertes Feld (Dokumentverknüpfung) | `Related documents` |
 | Status | Tags | `open`, `paid` |
 
-Paperless-Adresse und API-Token kommen aus der Umgebung (`PAPERLESS_URL`, `PAPERLESS_TOKEN`), nie aus
-einer Datei im Repository.
+2. Umgebung setzen und starten:
+
+```bash
+export PAPERLESS_URL=http://paperless:8000 PAPERLESS_TOKEN=...   # Token nie in einer Datei des Repositorys
+invoiceless check-config --config invoiceless.toml               # löst jeden Namen gegen Paperless auf
+invoiceless serve --config invoiceless.toml --host 0.0.0.0 --port 8400
+```
+
+| Variable | Bedeutung | Vorgabe |
+|---|---|---|
+| `INVOICELESS_CONFIG` | Pfad der TOML-Datei | `./invoiceless.toml` |
+| `PAPERLESS_URL`, `PAPERLESS_TOKEN` | Paperless-API und ihr Token | – |
+| `PAPERLESS_PUBLIC_URL` | Paperless, wie der Browser es erreicht, für Links auf Dokumente | keine Links |
+| `INVOICELESS_DATABASE` | SQLite-Datei | `invoiceless.sqlite3` neben der Konfiguration |
+| `INVOICELESS_BASE_PATH` | Unterpfad hinter einem Reverse-Proxy, z. B. `/invoiceless` | an `/` |
+| `INVOICELESS_DRY_RUN` | `true`: Bestätigungen bleiben hier, „Paperless-Schreiben“ zeigt, was gesetzt würde | `true` |
+| `INVOICELESS_DEMO` | synthetischen Demo-Auszug anbieten | `false` |
+| `INVOICELESS_REQUIRE_USER` | Anfragen ohne Benutzer-Header des Gateways abweisen | `true` |
+| `INVOICELESS_USER_HEADER` | Header mit dem angemeldeten Benutzer | `Remote-User` |
+
+InvoiceLess hat keine eigene Anmeldung. Es läuft hinter einem Forward-Auth-Gateway, das den Benutzer-Header
+setzt und ihn aus Client-Anfragen entfernt; der Header nennt die Person, die eine Zuordnung bestätigt hat.
+Der Unterpfad funktioniert, ob der Proxy das Präfix abschneidet oder nicht.
+
+**Die Oberfläche:** links die Buchungen, rechts die gewählte mit ihren Vorschlägen (Punkte und Gründe),
+bestätigen oder ablehnen, von Hand einer oder mehreren Rechnungen mit Anteilen zuordnen, „Beleg fehlt“ oder
+„kein Beleg nötig“ markieren. „Beleg fehlt“ listet, was noch aussteht, als CSV oder zum Drucken.
+„Paperless-Schreiben“ zeigt jede bestätigte Zuordnung mit der genauen Änderung; ohne Trockenlauf wird eine
+Bestätigung sofort geschrieben.
 
 ## Entwicklung
 

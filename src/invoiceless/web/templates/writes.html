@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ t['wr.title'] }}{% endblock %}
+{% block head %}<h1 class="il-grow text-xl font-semibold">{{ t['wr.title'] }}</h1>
+  {% if rows and not dry_run %}<form method="post" action="{{ base }}/writes/run"><button class="btn" data-size="sm">{{ t['wr.run'] }}</button></form>{% endif %}
+{% endblock %}
+{% block body %}
+<div class="il-stack il-pad">
+  <p class="il-muted">{{ t['wr.hint'] }}</p>
+  {% if dry_run %}<p>⚠ {{ t['wr.dry_run'] }}</p>{% endif %}
+  {% if rows %}
+  <table class="table il-wrap">
+    <thead><tr><th>{{ t['tx.date'] }}</th><th class="text-end">{{ t['tx.amount'] }}</th><th>{{ t['wr.invoice'] }}</th><th>{{ t['wr.change'] }}</th><th>{{ t['wr.by'] }}</th></tr></thead>
+    <tbody>{% for w in rows %}
+      <tr><td class="il-nowrap">{{ w.tx.date }}</td><td class="text-end il-nowrap">{{ w.share }}</td>
+        <td>{% set inv = w.invoice %}{% include "_invoice.html" %}</td>
+        <td><ul class="il-plain">{% for c in w.changes %}<li><strong>{{ c.label }}</strong>: {{ c.value }}</li>{% endfor %}</ul>{% if w.note %}<span class="il-muted">{{ w.note }}</span>{% endif %}</td>
+        <td class="il-muted">{{ w.by }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p class="il-muted">{{ t['wr.empty'] }}</p>{% endif %}
+</div>
+{% endblock %}

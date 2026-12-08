@@ -2,10 +2,10 @@
 id: T-9
 type: Task
 title: Container image with a start probe
-status: offen
+status: in-arbeit
 milestone: M-1
 points: 5
-sprint: S2
+sprint: SA
 tags: [release, image]
 created: 2026-12-08
 ---

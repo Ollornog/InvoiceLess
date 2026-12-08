@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ t['app'] }}{% endblock %} · InvoiceLess</title>
+<link rel="stylesheet" href="{{ base }}/static/c22/css/c22.css?v={{ version }}">
+<link rel="stylesheet" href="{{ base }}/static/app.css?v={{ version }}">
+<link rel="icon" href="{{ base }}/static/invoiceless.png" type="image/png">
+<script src="{{ base }}/static/app.js?v={{ version }}" defer></script>
+<script src="{{ base }}/static/c22/js/basecoat.all.min.js?v={{ version }}" defer></script>
+</head>
+<body>
+<div class="il-shell">
+  <nav class="il-nav" aria-label="main">
+    <a class="il-brand" href="{{ base }}/transactions"><img src="{{ base }}/static/invoiceless.png" alt="">{{ t['app'] }}</a>
+    {% for href, key in [('/transactions', 'nav.transactions'), ('/statements', 'nav.statements'), ('/receipts', 'nav.receipts'), ('/writes', 'nav.writes')] %}
+    <a class="il-link" href="{{ base }}{{ href }}"{% if path.startswith(href) %} aria-current="page"{% endif %}>{{ t[key] }}</a>
+    {% endfor %}
+    <div class="il-navend">
+      <a class="il-link" href="?lang={{ other_lang }}">{{ t['nav.language'] }}</a>
+      <span class="il-muted">{{ user }}</span>
+      <span class="il-muted">InvoiceLess {{ version }} · <a href="https://github.com/Ollornog/InvoiceLess" rel="noopener">{{ t['footer.source'] }}</a></span>
+    </div>
+  </nav>
+  <main class="il-main">
+    <div class="il-banners">
+      {% if dry_run %}<div class="alert" data-variant="warning" role="status"><section>⚠ {{ t['dry_run.banner'] }}</section></div>{% endif %}
+      {% if not paperless %}<div class="alert" data-variant="info" role="status"><section>{{ t['paperless.missing'] }}</section></div>{% endif %}
+      {% if error %}<div class="alert" data-variant="destructive" role="alert"><section>❌ {{ error }}</section></div>{% endif %}
+      {% if flash %}<div class="alert" data-variant="{{ flash_kind }}" role="status" data-flash><section>{% if flash_kind == 'destructive' %}❌{% elif flash_kind == 'success' %}✅{% endif %} {{ flash }}</section></div>{% endif %}
+    </div>
+    <header class="il-head">{% block head %}{% endblock %}</header>
+    <div class="il-content">{% block body %}{% endblock %}</div>
+  </main>
+</div>
+</body>
+</html>

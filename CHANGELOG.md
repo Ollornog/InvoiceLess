@@ -10,6 +10,14 @@ Work in progress: nothing is tagged until the first usable feature exists.
 
 ### Added
 
+- Web interface (`invoiceless serve`): transactions left, suggestions with score and reasons right; confirm,
+  reject, assign by hand to one or several invoices with shares, mark "receipt missing" or "no receipt
+  needed"; statement upload (CAMT.053) and a demo statement behind the `demo` switch; "receipt missing" list
+  with CSV export and print view; "Paperless writes" with the exact change per allocation, written only with
+  dry run off. English and German, vendored C22 look, strict Content-Security-Policy (no inline code),
+  user from the forward-auth gateway's header (requests without it refused), same-origin check on every
+  form, served under a configurable sub-path with or without a stripping proxy.
+- `invoiceless check-config`: resolves the configured names against Paperless and prints the ids.
 - Data model (statement, transaction, invoice, suggestion, allocation; money as `Decimal`) and a SQLite
   store: duplicate transactions across overlapping statements are skipped, a file is imported only once,
   rejected suggestions are remembered, a confirmation must add up to the transaction amount (several

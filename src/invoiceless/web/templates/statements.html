@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ t['st.title'] }}{% endblock %}
+{% block head %}<h1 class="il-grow text-xl font-semibold">{{ t['st.title'] }}</h1>
+  {% if paperless %}<form method="post" action="{{ base }}/suggestions/refresh"><button class="btn" data-size="sm" data-variant="outline">{{ t['st.refresh_all'] }}</button></form>{% endif %}
+{% endblock %}
+{% block body %}
+<div class="il-stack il-pad">
+  <div class="il-cards">
+    <div class="card">
+      <header><h2 class="card-title">{{ t['st.upload'] }}</h2><p class="card-description">{{ t['st.upload.hint'] }}</p></header>
+      <section>
+        <form method="post" action="{{ base }}/statements/upload" enctype="multipart/form-data" class="il-search">
+          <input class="input" type="file" name="file" accept=".xml,application/xml,text/xml" required aria-label="{{ t['st.upload'] }}">
+          <button class="btn" data-size="sm">{{ t['st.upload.button'] }}</button>
+        </form>
+      </section>
+    </div>
+    {% if demo %}
+    <div class="card">
+      <header><h2 class="card-title">{{ t['st.demo'] }}</h2><p class="card-description">{{ t['st.demo.hint'] }}</p></header>
+      <section><form method="post" action="{{ base }}/statements/demo"><button class="btn" data-size="sm" data-variant="outline">{{ t['st.demo.button'] }}</button></form></section>
+    </div>
+    {% endif %}
+  </div>
+  {% if rows %}
+  <table class="table il-wrap">
+    <thead><tr><th>{{ t['st.account'] }}</th><th>{{ t['st.period'] }}</th><th class="text-end">{{ t['st.opening'] }}</th><th class="text-end">{{ t['st.closing'] }}</th><th class="text-end">{{ t['st.count'] }}</th><th>{{ t['st.source'] }}</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><td class="il-nowrap"><a href="{{ r.href }}">{{ r.account }}</a></td><td class="il-nowrap">{{ r.period }}</td>
+        <td class="text-end il-nowrap">{{ r.opening }}</td><td class="text-end il-nowrap">{{ r.closing }}</td><td class="text-end">{{ r.count }}</td><td class="il-muted">{{ r.source }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p class="il-muted">{{ t['st.empty'] }}</p>{% endif %}
+</div>
+{% endblock %}

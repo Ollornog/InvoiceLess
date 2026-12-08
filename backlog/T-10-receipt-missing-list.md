@@ -2,10 +2,10 @@
 id: T-10
 type: Task
 title: "Receipt missing: collect, export, mark done"
-status: offen
+status: erledigt
 milestone: M-1
 points: 8
-sprint: S2
+sprint: SA
 tags: [receipts]
 created: 2026-12-08
 ---

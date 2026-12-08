@@ -2,10 +2,10 @@
 id: T-8
 type: Task
 title: Confirmation writes to Paperless, once and traceably
-status: offen
+status: erledigt
 milestone: M-1
 points: 5
-sprint: S1
+sprint: SA
 tags: [paperless, matching]
 created: 2026-12-08
 ---

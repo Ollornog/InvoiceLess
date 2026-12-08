@@ -20,6 +20,15 @@ Work in progress: nothing is tagged until the first usable feature exists.
 - Reading open invoices (invoice types, not paid by field or tag) and writing a confirmed payment: paid-on
   date, tag swap, statement link merged into the document link field, every other field kept; a repeat
   writes nothing.
+- CAMT.053 reader (camt.053.001.02 up to current versions, standard library parser, documents with a DTD
+  refused): balances, booked entries only, counterparty by direction, remittance text with structured
+  references, batch entries split into their payments when the parts add up. Every statement passes the
+  balance check (ADR-3) or is rejected with expected, computed and difference.
+- Matching engine: score per candidate invoice as the sum of named reasons (exact or close amount, invoice
+  number in the text, IBAN, counterparty name, date window); an amount alone counts only when it is unique;
+  collective transfers as groups of up to four invoices that add up exactly.
+- Synthetic CAMT.053 statements (`invoiceless.demo`): a demo statement that pays some of the open invoices in
+  the usual ways (exact, collective, cash discount) plus bookings without a document.
 - Configuration file (`examples/invoiceless.toml`) with environment overrides for container use; dry run is
   the default.
 - Repository scaffold: package `invoiceless` with a `invoiceless version` command, offline test suite

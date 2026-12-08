@@ -90,7 +90,7 @@ class Transaction:
         parts = [normalize_iban(account_iban), self.booking_date.isoformat(), format_amount(self.amount),
                  self.currency, ref]
         if not ref:
-            parts += [self.counterparty_iban, " ".join(self.remittance.split())]
+            parts += [self.counterparty_iban, self.counterparty_name, " ".join(self.remittance.split())]
         return hashlib.sha256("\x1f".join(parts).encode("utf-8")).hexdigest()
 
 

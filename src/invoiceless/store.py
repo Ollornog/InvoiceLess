@@ -144,9 +144,11 @@ class Store:
         """Store a statement and its transactions in one go.
 
         A file imported twice (same SHA-256) is refused. A transaction already known from an overlapping
-        statement is skipped and counted as duplicate; the rest is stored."""
+        statement is skipped and counted as duplicate; the rest is stored. Two bookings that look the same
+        inside one statement (two equal purchases on one day) are both kept: the n-th occurrence gets the
+        suffix "#n" on its key, which an overlapping statement with the same bookings reproduces."""
         imported_at = statement.imported_at or _now()
-        inserted, duplicates = 0, []
+        inserted, duplicates, seen = 0, [], {}
         try:
             with self.db:
                 cur = self.db.execute(
@@ -161,6 +163,9 @@ class Store:
                 statement_id = cur.lastrowid
                 for tx in transactions:
                     key = tx.dedup_key(statement.account_iban)
+                    seen[key] = seen.get(key, 0) + 1
+                    if seen[key] > 1:
+                        key = f"{key}#{seen[key]}"
                     cur = self.db.execute(
                         "INSERT OR IGNORE INTO transactions (statement_id, dedup_key, booking_date, value_date, amount,"
                         " currency, counterparty_name, counterparty_iban, remittance, end_to_end_id, bank_reference,"

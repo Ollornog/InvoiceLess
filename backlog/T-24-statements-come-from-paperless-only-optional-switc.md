@@ -2,6 +2,8 @@
 type: Task
 title: 'Statements come from Paperless only: optional switch to disable the direct upload'
 status: offen
+points: 2
+sprint: S1
 id: T-24
 milestone: M-1
 created: '2026-12-08'

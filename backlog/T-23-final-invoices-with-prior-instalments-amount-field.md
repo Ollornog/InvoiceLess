@@ -3,6 +3,8 @@ type: Task
 title: 'Final invoices with prior instalments: amount field holds the gross total, matching uses the remaining
   amount due'
 status: offen
+points: 3
+sprint: S1
 id: T-23
 milestone: M-1
 created: '2026-12-08'

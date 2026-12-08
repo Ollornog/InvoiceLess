@@ -59,6 +59,14 @@ def test_overlapping_statement_skips_known_transactions(store):
     assert len(store.transactions()) == 3
 
 
+def test_equal_bookings_in_one_statement_are_both_kept(store):
+    same = dict(ref="NOTPROVIDED", remittance="Coffee")
+    result = store.add_statement(statement(), [tx("-3.20", **same), tx("-3.20", **same)])
+    assert (result.inserted, result.duplicates) == (2, 0)
+    again = store.add_statement(statement(sha="c" * 64), [tx("-3.20", **same), tx("-3.20", **same), tx("-3.20", **same)])
+    assert (again.inserted, again.duplicates) == (1, 2)
+
+
 def test_dedup_key_without_reference_uses_counterparty_and_text():
     a = tx(ref="NOTPROVIDED")
     b = tx(ref="NOTPROVIDED", remittance="Invoice RE-2026-0043")

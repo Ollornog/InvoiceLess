@@ -2,7 +2,7 @@
 id: T-3
 type: Task
 title: CAMT.053 reader with balance check
-status: offen
+status: erledigt
 milestone: M-1
 points: 5
 sprint: SA

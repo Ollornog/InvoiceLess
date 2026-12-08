@@ -2,7 +2,7 @@
 id: T-4
 type: Task
 title: "Matching engine: score, reasons, one payment to several invoices"
-status: offen
+status: erledigt
 milestone: M-1
 points: 8
 sprint: SA

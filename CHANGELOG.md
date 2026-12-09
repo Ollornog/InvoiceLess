@@ -4,12 +4,6 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Added — CODEOWNERS
-
-- `.github/CODEOWNERS` names the maintainer as owner of every path. Repository rulesets (no deletion or force-push of the default branch, tags cannot be moved or deleted) are settings, not files.
-
 ## [0.1.0] - 2026-12-08
 
 First pre-release, for a field test with a demo statement: work in progress, bank PDFs are not read yet.

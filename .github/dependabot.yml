@@ -5,6 +5,17 @@
 # Merged automatically once the required checks are green for exactly that head, majors included
 # (.github/workflows/dependabot-auto-merge.yml from the repokit template).
 version: 2
+# PyPI declared as the ONE Python index for the `uv` entry (2026-12-13, todo @8cf6a7; same fix as ci-infra #389,
+# paperlaiss #300). Dependabot-core builds the index list of the hash lookup from EVERY job credential; the always-present
+# git_source credential becomes a blank URL and hashin fails with `unknown url type: '/pypi/<name>/json'` whenever a new
+# release ships FEWER files than the old one. With `replaces-base: true` the list holds only this URL. Only the uv entry
+# references it: the pip entries stay without (a registry on a pip entry switches on reject-external-code). Upstream:
+# dependabot/dependabot-core#12260, fix PR #16945 (open). Once it is released, this block and the `registries:` line go.
+registries:
+  pypi:
+    type: python-index
+    url: https://pypi.org/simple
+    replaces-base: true
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -71,6 +82,7 @@ updates:
   # The hashed lock of the image (docker/requirements.in -> requirements.txt).
   - package-ecosystem: uv
     directory: /docker
+    registries: [pypi]
     cooldown:
       default-days: 3
     schedule:

@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Dependabot: PyPI is now the only Python index of the `uv` entry in `/docker` (`registries:` with `replaces-base: true`), the cause fix for a failing hash refresh (`unknown url type: '/pypi/<name>/json'`, blank index URL of the `git_source` credential; upstream dependabot-core#12260). Test in `tests/test_repo.py`. To be removed once the upstream fix is released.
+
 ## [0.1.0] - 2026-12-08
 
 First pre-release, for a field test with a demo statement: work in progress, bank PDFs are not read yet.

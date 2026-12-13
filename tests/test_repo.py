@@ -50,6 +50,19 @@ PFLICHT = [
 fehlt = hygiene.pruefe_pflichtdateien(str(ROOT), PFLICHT)
 r.check("all required files present", not fehlt, " | ".join(fehlt))
 
+# ---- Dependabot
+_dep = (ROOT / ".github/dependabot.yml").read_text(encoding="utf-8")
+# The uv entry names PyPI as the only index (`replaces-base`): without it Dependabot's hash refresh gets a blank index URL
+# from its git_source credential and the run dies with `unknown url type` whenever a release ships fewer files
+# (dependabot-core#12260; ci-infra #389, paperlaiss #300). A hand bump only removes one trigger.
+_uv = next((e for e in re.split(r"\n  - ", _dep)[1:]
+            if re.match(r"package-ecosystem:\s*uv\s*$", e.splitlines()[0])), "")
+_reg = re.search(r"^registries:\n((?:[ ]{2,}.*\n)+)", _dep, re.M)
+r.check("Dependabot: the `uv` entry uses PyPI as its only index (trap: blank index URL in the hash lookup)",
+        _reg is not None and "replaces-base: true" in _reg.group(1) and "type: python-index" in _reg.group(1)
+        and re.search(r"^\s*registries:\s*\[pypi\]", _uv, re.M) is not None,
+        "registries: pypi (python-index, replaces-base: true) and `registries: [pypi]` in the uv entry are missing")
+
 # ---- The licence is MIT with a real copyright line, and pyproject says so
 _lic = (ROOT / "LICENSE").read_text(encoding="utf-8")
 r.check("LICENSE is the MIT text with a copyright line",
@@ -69,7 +82,7 @@ r.check(f"no private infrastructure ({len(POLICY['private_muster'])} patterns"
 # (Phosphor, Tailwind, SIL).
 adressen = hygiene.pruefe_adressen(str(ROOT), DATEIEN, POLICY, zusaetzliche_hosts=[
     r"img\.shields\.io", r"docs\.paperless-ngx\.com", r"semver\.org",
-    r"phosphoricons\.com", r"tailwindcss\.com", r"scripts\.sil\.org"])
+    r"phosphoricons\.com", r"tailwindcss\.com", r"scripts\.sil\.org", r"pypi\.org"])
 r.check("only neutral example addresses", not adressen, " | ".join(sorted(set(adressen))[:4]))
 
 # Reviewed bare names: the kit's own sources.

@@ -1,6 +1,6 @@
 # InvoiceLess service image. Pinned by DIGEST, not by tag: `python:3.15-slim` points somewhere else
 # tomorrow, and two builds of the same commit would differ. Dependabot (docker, /) raises the digest.
-FROM python:3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
+FROM python:3.15-slim@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe969ab3e11da9f5f
 
 # The base image lags behind the distribution's security updates; take them while building.
 RUN apt-get update \
